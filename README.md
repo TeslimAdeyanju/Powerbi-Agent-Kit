@@ -39,7 +39,7 @@ approval between phases — agents can't call each other or pause for you.
 
 | Skill | Purpose |
 |---|---|
-| `powerbi-orchestrator` | Runs the 9-phase delivery workflow, delegating to the agents, with approval gates |
+| `powerbi-orchestrator` | Runs the 10-phase delivery workflow, delegating to the agents, with approval gates |
 | `report-requirements` | Project brief: purpose, audience, questions, KPI definitions, grain, time, filters; `templates/project-brief.md` |
 | `semantic-model-review` | Model map, grain/data-quality checks, requirements gap analysis; `scripts/model_map.py` |
 | `finance-reporting-rules` | Data type, fiscal calendar, signs, variance/margin definitions, reconciliation |
@@ -50,6 +50,58 @@ approval between phases — agents can't call each other or pause for you.
 | `dax-conventions` | `_Measures` table, naming, format strings, DAX standards, time intelligence, RAG triple, TMDL editing |
 | `report-validation` | Structure, design, behaviour and financial checks after every build; the handover statement; `scripts/check_project.py` plus GitHub Action and pre-commit templates |
 
+## The delivery flow
+
+The orchestrator runs ten phases in five stages, handing each specialist phase to an agent. ⛔ marks an
+approval gate: it stops, shows you the result, and waits for your decision.
+
+```mermaid
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+flowchart LR
+    subgraph S1["① Plan"]
+        direction TB
+        P1["1 · Orient<br/><i>orchestrator</i>"] --> P2["2 · Requirements ⛔<br/><i>orchestrator</i>"]
+    end
+    subgraph S2["② Analyse & design"]
+        direction TB
+        P3["3 · Model review ⛔<br/>powerbi-model-reviewer"] --> P4["4 · Design system ⛔<br/>powerbi-report-designer"] --> P5["5 · Page design ⛔<br/>powerbi-report-designer"]
+    end
+    subgraph S3["③ Develop"]
+        direction TB
+        P6["6 · Measures ⛔<br/>powerbi-dax-developer"] --> P7["7 · Build<br/>powerbi-report-builder"]
+    end
+    subgraph S4["④ Assure"]
+        direction TB
+        P8["8 · Report review<br/>powerbi-report-reviewer<br/><i>fails → back to 7, max 2 loops</i>"] --> P9["9 · Financial controls<br/>financial-controls-reviewer"]
+    end
+    subgraph S5["⑤ Close"]
+        direction TB
+        P10["10 · Handover<br/><i>orchestrator</i>"] --> V(["You validate the figures<br/>in Power BI Desktop"])
+    end
+
+    S1 --> S2 --> S3 --> S4 --> S5
+
+    classDef gate fill:#fff4e5,stroke:#d97706,color:#000
+    classDef agent fill:#e8f1fb,stroke:#2563eb,color:#000
+    classDef you fill:#eef7ee,stroke:#16a34a,color:#000
+    class P2,P3,P4,P5,P6 gate
+    class P7,P8,P9 agent
+    class P1,P10,V you
+```
+
+Amber = approval gate · blue = agent, no gate · green = orchestrator or you.
+
+| Shortcut | When |
+|---|---|
+| Skip 3 · Model review | Model already reviewed in this chat and unchanged (a model change is **never** ungated) |
+| Skip 4 · Design system | A design system is already approved for the project |
+| Skip 6 · Measures | No new measures needed |
+| Skip 9 · Financial controls | Non-financial content |
+| Straight to 7 · Build | Small, fully specified edit (not a page redesign) |
+
+Agents start with no memory, so the orchestrator passes every approved decision in its prompt. Full
+detail: [user guide §5](docs/USER_GUIDE.md#5-the-delivery-workflow-step-by-step).
+
 ## Set up (once per machine)
 
 1. **Power BI Desktop.** File → Options → Preview features (if still listed there): enable Power BI
@@ -59,7 +111,7 @@ approval between phases — agents can't call each other or pause for you.
 3. **This kit** — either way works:
    - *Copy (current setup):* copy `agents\*.md` to `~/.claude/agents/` and each folder in `skills\` to
      `~/.claude/skills/`. Re-copy after every change.
-   - *Plugin:* in the Claude Code CLI, `/plugin marketplace add TeslimAdeyanju/powerbi-agent-kit` then
+   - *Plugin:* in the Claude Code CLI, `/plugin marketplace add TeslimAdeyanju/Powerbi-Agent-Kit` then
      `/plugin install powerbi-agent-kit@powerbi-agent-kit` (or the local folder path before it is on
      GitHub). The VS Code extension has no `/plugin` command — use the settings below instead.
 4. **Microsoft's Power BI skills and MCP server** (recommended). In the CLI:

@@ -83,7 +83,7 @@ Choose one method.
 **A. Copy (recommended in VS Code).** Clone the repository, then copy:
 
 ```powershell
-git clone https://github.com/TeslimAdeyanju/powerbi-agent-kit.git
+git clone https://github.com/TeslimAdeyanju/Powerbi-Agent-Kit.git
 Copy-Item powerbi-agent-kit\agents\*.md  $HOME\.claude\agents\
 Copy-Item powerbi-agent-kit\skills\*     $HOME\.claude\skills\ -Recurse -Force
 ```
@@ -93,7 +93,7 @@ Keep the clone as the **master copy**. Make all changes there and copy them agai
 **B. Plugin (Claude Code CLI).**
 
 ```
-/plugin marketplace add TeslimAdeyanju/powerbi-agent-kit
+/plugin marketplace add TeslimAdeyanju/Powerbi-Agent-Kit
 /plugin install powerbi-agent-kit@powerbi-agent-kit
 ```
 

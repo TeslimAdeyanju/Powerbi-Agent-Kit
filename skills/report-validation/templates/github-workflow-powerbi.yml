@@ -18,7 +18,7 @@ jobs:
       - name: Get the powerbi-agent-kit
         uses: actions/checkout@v4
         with:
-          repository: TeslimAdeyanju/powerbi-agent-kit   # change if the kit lives elsewhere
+          repository: TeslimAdeyanju/Powerbi-Agent-Kit   # change if the kit lives elsewhere
           path: .powerbi-agent-kit
 
       - uses: actions/setup-python@v5
