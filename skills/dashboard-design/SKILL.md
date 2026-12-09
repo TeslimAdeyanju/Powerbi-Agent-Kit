@@ -152,7 +152,8 @@ Avoid pie charts, 3-D, gauges and dual axes.
 - A card's RAG colour must come from the **same metric the card displays**. Colouring a "Operating
   Surplus" card by a net-surplus RAG gives a misleading signal.
 - Apply the colour via a measure-bound colour (see `pbir-visuals`) — to a status bar/indicator by
-  preference, or to the card background with text colours chosen per the Accessibility section.
+  preference, or to the card background with a matching `X RAG Text Colour` measure for the value text
+  (white on red/green, dark on amber/grey) and the value at 18 pt or more (see `dax-conventions`).
 
 ## Review checklist (run before handing back)
 
