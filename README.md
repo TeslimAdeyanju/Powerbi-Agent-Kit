@@ -26,29 +26,31 @@ approval between phases — agents can't call each other or pause for you.
 
 **Agents** (the orchestrator calls them, or call one directly: "Use the powerbi-model-reviewer agent to …"):
 
-| Agent | Use for | Edits files? |
-|---|---|---|
-| `powerbi-model-reviewer` | Model map, grain and data-quality risks, "can the model support X?" | No |
-| `powerbi-report-designer` | Client design system (theme JSON, contrast report) and page wireframes (layout JSON, SVG/PNG, table) | Only the project's `design/` folder |
-| `powerbi-dax-developer` | Measure definition cards, then writes and tests approved measures | Approved only |
-| `powerbi-report-builder` | Builds the approved layout and theme; small edits and review fixes | Approved only |
-| `powerbi-report-reviewer` | Built page vs spec, design system and wireframe; pass/fail fix list | No |
-| `financial-controls-reviewer` | Financial logic, labelling, reconciliation; publish / do-not-publish | No |
+<table>
+  <tr><th align="left">Agent</th><th align="left">Use for</th><th align="left">Edits files?</th></tr>
+  <tr><td nowrap valign="top"><code>powerbi-model-reviewer</code></td><td valign="top">Model map, grain and data-quality risks, "can the model support X?"</td><td valign="top">No</td></tr>
+  <tr><td nowrap valign="top"><code>powerbi-report-designer</code></td><td valign="top">Client design system (theme JSON, contrast report) and page wireframes (layout JSON, SVG/PNG, table)</td><td valign="top">Only the project's <code>design/</code> folder</td></tr>
+  <tr><td nowrap valign="top"><code>powerbi-dax-developer</code></td><td valign="top">Measure definition cards, then writes and tests approved measures</td><td valign="top">Approved only</td></tr>
+  <tr><td nowrap valign="top"><code>powerbi-report-builder</code></td><td valign="top">Builds the approved layout and theme; small edits and review fixes</td><td valign="top">Approved only</td></tr>
+  <tr><td nowrap valign="top"><code>powerbi-report-reviewer</code></td><td valign="top">Built page vs spec, design system and wireframe; pass/fail fix list</td><td valign="top">No</td></tr>
+  <tr><td nowrap valign="top"><code>financial-controls-reviewer</code></td><td valign="top">Financial logic, labelling, reconciliation; publish / do-not-publish</td><td valign="top">No</td></tr>
+</table>
 
 **Skills** (loaded automatically when a task matches, or by the agents):
 
-| Skill | Purpose |
-|---|---|
-| `powerbi-orchestrator` | Runs the 10-phase delivery workflow, delegating to the agents, with approval gates |
-| `report-requirements` | Project brief: purpose, audience, questions, KPI definitions, grain, time, filters; `templates/project-brief.md` |
-| `semantic-model-review` | Model map, grain/data-quality checks, requirements gap analysis; `scripts/model_map.py` |
-| `finance-reporting-rules` | Data type, fiscal calendar, signs, variance/margin definitions, reconciliation |
-| `powerbi-brand-design-system` | Brand inputs → theme JSON (light/dark, IBCS, AA/AAA), contrast and colour-blind report, schema validation, HTML preview, `design-system.md`; `scripts/theme_tools.py`, `scripts/extract_brand.py` (palette from .pptx/.thmx/CSS/website) |
-| `powerbi-page-wireframe` | Page layout JSON → SVG/PNG wireframe and layout table, with layout checks; draws existing pages with tab order and problems marked, and turns them back into a layout JSON; `scripts/wireframe.py` |
-| `dashboard-design` | Design system: grid, page anatomy, typography, colour, accessibility, charts, tables, slicers, navigation, numbers, RAG, checklist; `themes/` |
-| `pbir-visuals` | PBIP workflow and Git hygiene, PBIR editing, 11 templates from a working report; `scripts/validate_pbir.py` (structure, layout, accessibility and style lint), `scripts/restyle.py` (bulk restyle: house / modern-soft / ibcs presets, strip hard-coded colours; dry run first, zip backup) |
-| `dax-conventions` | `_Measures` table, naming, format strings, DAX standards, time intelligence, RAG triple, TMDL editing |
-| `report-validation` | Structure, design, behaviour and financial checks after every build; the handover statement; `scripts/check_project.py` plus GitHub Action and pre-commit templates |
+<table>
+  <tr><th align="left">Skill</th><th align="left">Purpose</th></tr>
+  <tr><td nowrap valign="top"><code>powerbi-orchestrator</code></td><td valign="top">Runs the 10-phase delivery workflow, delegating to the agents, with approval gates</td></tr>
+  <tr><td nowrap valign="top"><code>report-requirements</code></td><td valign="top">Project brief: purpose, audience, questions, KPI definitions, grain, time, filters; <code>templates/project-brief.md</code></td></tr>
+  <tr><td nowrap valign="top"><code>semantic-model-review</code></td><td valign="top">Model map, grain/data-quality checks, requirements gap analysis; <code>scripts/model_map.py</code></td></tr>
+  <tr><td nowrap valign="top"><code>finance-reporting-rules</code></td><td valign="top">Data type, fiscal calendar, signs, variance/margin definitions, reconciliation</td></tr>
+  <tr><td nowrap valign="top"><code>powerbi-brand-design-system</code></td><td valign="top">Brand inputs → theme JSON (light/dark, IBCS, AA/AAA), contrast and colour-blind report, schema validation, HTML preview, <code>design-system.md</code>; <code>scripts/theme_tools.py</code>, <code>scripts/extract_brand.py</code> (palette from .pptx/.thmx/CSS/website)</td></tr>
+  <tr><td nowrap valign="top"><code>powerbi-page-wireframe</code></td><td valign="top">Page layout JSON → SVG/PNG wireframe and layout table, with layout checks; draws existing pages with tab order and problems marked, and turns them back into a layout JSON; <code>scripts/wireframe.py</code></td></tr>
+  <tr><td nowrap valign="top"><code>dashboard-design</code></td><td valign="top">Design system: grid, page anatomy, typography, colour, accessibility, charts, tables, slicers, navigation, numbers, RAG, checklist; <code>themes/</code></td></tr>
+  <tr><td nowrap valign="top"><code>pbir-visuals</code></td><td valign="top">PBIP workflow and Git hygiene, PBIR editing, 11 templates from a working report; <code>scripts/validate_pbir.py</code> (structure, layout, accessibility and style lint), <code>scripts/restyle.py</code> (bulk restyle: house / modern-soft / ibcs presets, strip hard-coded colours; dry run first, zip backup)</td></tr>
+  <tr><td nowrap valign="top"><code>dax-conventions</code></td><td valign="top"><code>_Measures</code> table, naming, format strings, DAX standards, time intelligence, RAG triple, TMDL editing</td></tr>
+  <tr><td nowrap valign="top"><code>report-validation</code></td><td valign="top">Structure, design, behaviour and financial checks after every build; the handover statement; <code>scripts/check_project.py</code> plus GitHub Action and pre-commit templates</td></tr>
+</table>
 
 ## The delivery flow
 
