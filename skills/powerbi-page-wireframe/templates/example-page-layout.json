@@ -1,0 +1,114 @@
+{
+  "page": {
+    "name": "Workforce",
+    "width": 1600,
+    "height": 900,
+    "purpose": "Example: layout extracted from the NHS Workforce page",
+    "audience": "Trust finance and workforce leads"
+  },
+  "visuals": [
+    {
+      "id": "T1",
+      "zone": "Title bar",
+      "type": "textbox",
+      "x": 0,
+      "y": 0,
+      "w": 1600,
+      "h": 70,
+      "title": "NHS Trust Financial Analytics - Workforce",
+      "fields": [],
+      "filters": [],
+      "interactions": "",
+      "purpose": "Report and page title",
+      "status": "existing"
+    },
+    {
+      "id": "V2",
+      "zone": "KPI row",
+      "type": "cardVisual",
+      "x": 10,
+      "y": 85,
+      "w": 390,
+      "h": 130,
+      "title": "Total staff cost (£bn)",
+      "fields": [
+        "[Total Staff Cost (£bn)]"
+      ],
+      "filters": [],
+      "interactions": "Page filters",
+      "purpose": "Headline pay bill",
+      "status": "existing"
+    },
+    {
+      "id": "V3",
+      "zone": "KPI row",
+      "type": "cardVisual",
+      "x": 410,
+      "y": 85,
+      "w": 390,
+      "h": 130,
+      "title": "Pay as % of income",
+      "fields": [
+        "[Pay % of Income]"
+      ],
+      "filters": [],
+      "interactions": "Page filters",
+      "purpose": "Headline pay pressure",
+      "status": "existing"
+    },
+    {
+      "id": "V4",
+      "zone": "Chart grid",
+      "type": "clusteredBarChart",
+      "x": 10,
+      "y": 235,
+      "w": 780,
+      "h": 320,
+      "title": "Pay % of income by sector",
+      "fields": [
+        "dim_trust[sector]",
+        "[Pay % of Income]"
+      ],
+      "filters": [],
+      "interactions": "Page filters",
+      "purpose": "Which sectors carry the highest pay share",
+      "status": "existing"
+    },
+    {
+      "id": "V5",
+      "zone": "Chart grid",
+      "type": "clusteredBarChart",
+      "x": 800,
+      "y": 235,
+      "w": 790,
+      "h": 320,
+      "title": "Total WTE by sector",
+      "fields": [
+        "dim_trust[sector]",
+        "[Total WTE]"
+      ],
+      "filters": [],
+      "interactions": "Page filters",
+      "purpose": "Where the workforce sits",
+      "status": "existing"
+    },
+    {
+      "id": "V6",
+      "zone": "Chart grid",
+      "type": "lineChart",
+      "x": 10,
+      "y": 575,
+      "w": 1580,
+      "h": 310,
+      "title": "Total staff cost by financial year (£m)",
+      "fields": [
+        "dim_financial_year[financial_year]",
+        "[Total Staff Cost (£m)]"
+      ],
+      "filters": [],
+      "interactions": "Page filters",
+      "purpose": "Trend in pay bill",
+      "status": "existing"
+    }
+  ]
+}

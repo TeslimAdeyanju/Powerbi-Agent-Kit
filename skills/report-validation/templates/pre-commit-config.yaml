@@ -1,0 +1,12 @@
+# Copy to <project>/.pre-commit-config.yaml, then run:  pip install pre-commit && pre-commit install
+# Blocks a commit when a changed Power BI report has an ERROR. Uses the kit copied into ~/.claude/skills.
+# (On Windows, Git runs hooks through Git Bash, so $HOME resolves to C:/Users/<you>.)
+repos:
+  - repo: local
+    hooks:
+      - id: powerbi-validate
+        name: Power BI report checks (powerbi-agent-kit)
+        language: system
+        entry: bash -c 'python -X utf8 "$HOME/.claude/skills/report-validation/scripts/check_project.py" . --style house'
+        files: '\.(Report|SemanticModel)/'
+        pass_filenames: false

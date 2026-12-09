@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.claude/settings.local.json
+.env
+.env.*
+*.pbix
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+*.restyle-backup-*.zip
+.schema-cache/

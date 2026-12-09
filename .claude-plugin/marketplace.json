@@ -1,0 +1,13 @@
+{
+  "name": "powerbi-agent-kit",
+  "owner": {
+    "name": "Teslim Adeyanju"
+  },
+  "plugins": [
+    {
+      "name": "powerbi-agent-kit",
+      "source": "./",
+      "description": "House style and build agent for Power BI PBIP reports."
+    }
+  ]
+}

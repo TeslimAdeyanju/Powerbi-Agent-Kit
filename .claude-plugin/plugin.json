@@ -1,0 +1,9 @@
+{
+  "name": "powerbi-agent-kit",
+  "version": "0.6.0",
+  "description": "Governed Power BI PBIP report workflow: requirements brief, semantic-model review, finance rules, design system, PBIR templates, DAX conventions, and an agent with approval gates.",
+  "author": {
+    "name": "Teslim Adeyanju"
+  },
+  "keywords": ["power-bi", "pbip", "pbir", "tmdl", "dax", "dashboard-design"]
+}

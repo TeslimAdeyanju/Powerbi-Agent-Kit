@@ -1,0 +1,26 @@
+{
+  "name": "Neutral Corporate",
+  "dataColors": [
+    "#1F3A5F",
+    "#3E7CB1",
+    "#F28E2B",
+    "#59A14F",
+    "#9C755F",
+    "#76B7B2",
+    "#4E5D6C",
+    "#B07AA1",
+    "#EDC948",
+    "#BAB0AC"
+  ],
+  "background": "#FFFFFF",
+  "backgroundLight": "#F3F2F1",
+  "foreground": "#252423",
+  "tableAccent": "#1F3A5F",
+  "good": "#009639",
+  "neutral": "#FFB81C",
+  "bad": "#DA291C",
+  "maximum": "#1F3A5F",
+  "center": "#FFB81C",
+  "minimum": "#DA291C",
+  "null": "#E8EDEE"
+}

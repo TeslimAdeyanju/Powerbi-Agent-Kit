@@ -1,0 +1,29 @@
+# Copy to <project>/.github/workflows/powerbi-validate.yml
+# Runs the powerbi-agent-kit report validator on every PBIR report in the repo on each push and pull request.
+# Fails the check when any report has an ERROR (add --strict to fail on warnings too).
+name: Power BI report checks
+
+on:
+  push:
+    paths: ["**/*.Report/**", "**/*.SemanticModel/**", ".github/workflows/powerbi-validate.yml"]
+  pull_request:
+    paths: ["**/*.Report/**", "**/*.SemanticModel/**"]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the powerbi-agent-kit
+        uses: actions/checkout@v4
+        with:
+          repository: TeslimAdeyanju/powerbi-agent-kit   # change if the kit lives elsewhere
+          path: .powerbi-agent-kit
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate reports
+        run: python -X utf8 .powerbi-agent-kit/skills/report-validation/scripts/check_project.py . --style house
