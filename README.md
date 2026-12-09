@@ -7,6 +7,9 @@ scripts that check the model and the report.
 It is a standalone project (`X:\MicrosoftPowerBI\powerbi-agent-kit`, formerly `powerbi-design-kit`) used by
 every Power BI project, not part of any one of them.
 
+**New here? Read the [user guide](docs/USER_GUIDE.md)**: install, project setup, the 10-step delivery
+workflow, every agent and script, recipes and troubleshooting.
+
 ## How the layers fit
 
 | Layer | Where | Applies to |

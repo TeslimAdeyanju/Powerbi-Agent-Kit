@@ -50,6 +50,16 @@ SWITCH( [Operating Surplus RAG], "Green", "#009639", "Amber", "#FFB81C", "Red", 
 ```
 Document the thresholds in a comment. The colour measure a visual uses must belong to the metric it shows.
 
+When the colour fills a **card background**, add a fourth measure for the text on it, driven by the same
+status so text and background always change together (white passes on red and, for text of 18 pt or more,
+on green; amber and grey need dark text):
+```dax
+Operating Surplus RAG Text Colour =
+SWITCH( [Operating Surplus RAG], "Red", "#FFFFFF", "Green", "#FFFFFF", "#252423" )
+```
+Bind the card's value `fontColor` to it and set the value to 18 pt or more. The validator pairs the two
+measures status by status and reports any pair below the WCAG target.
+
 **Counting entities across periods** — count distinct keys, not rows, so multi-year selections don't
 double-count:
 ```dax

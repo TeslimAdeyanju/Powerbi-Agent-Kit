@@ -12,7 +12,9 @@ Checks (ERROR = must fix, WARN = review):
   * positions are on the 5 px grid, inside the 10 px margin (title bar excepted)
   * at most 8 data visuals per page (or --style executive 6 / analytical 12 / operational 14)
   * text contrast (WCAG AA) of card values and text boxes against their container background, including
-    backgrounds bound to a colour measure: every hex the measure can return (read from its DAX) is checked
+    backgrounds bound to a colour measure: every hex the measure can return (read from its DAX) is checked;
+    when the text colour is also a measure driven by the same status (X RAG Text Colour), pairs are
+    checked status by status, with the card's value font size deciding normal vs large text
   * tab order follows reading order; alt text on data visuals; fonts >= 8 pt (9 pt recommended);
     font families from the allowed list; no "Sum of"/"Count of" titles; no default page names;
     no visual with more than 6 hard-coded colours; drill-through pages have a back button;
@@ -71,6 +73,23 @@ def unquote(name: str) -> str:
 
 
 MEASURE_HEX: dict[str, set[str]] = {}
+MEASURE_EXPR: dict[str, str] = {}
+STRLIT = re.compile(r'"((?:[^"]|"")*)"')
+
+
+def switch_map(name: str):
+    """For a measure written as SWITCH([Driver], "k1", "#hex1", ..., "#default"), return
+    (driver, {k: hex}, default hex). Lets a text-colour and a background-colour measure driven by the same
+    status be checked pair by pair (white only ever on red/green) instead of every text on every background."""
+    m = re.match(r"\s*SWITCH\s*\(\s*\[([^\]]+)\]\s*,(.*)\)\s*$", MEASURE_EXPR.get(name, ""), re.S)
+    if not m:
+        return None
+    vals = STRLIT.findall(m.group(2))
+    if len(vals) < 2:
+        return None
+    default = vals[-1].upper() if len(vals) % 2 else None
+    pairs = {vals[i]: vals[i + 1].upper() for i in range(0, len(vals) - 1, 2)}
+    return m.group(1), pairs, default
 
 
 def read_model(model_dir: Path) -> dict[str, dict[str, set[str]]]:
@@ -97,12 +116,14 @@ def read_model(model_dir: Path) -> dict[str, dict[str, set[str]]]:
                 model[table][kind].add(unquote(m.group(2)))
                 if current_measure:
                     MEASURE_HEX[current_measure] = {h.upper() for h in HEXLIT.findall(line)}
+                    MEASURE_EXPR[current_measure] = line.split("=", 1)[1] if "=" in line else ""
                 continue
             if line.startswith("\t") and not line.startswith("\t\t") and line.strip():
                 current_measure = None
             elif current_measure and not re.match(r"^\t\t(formatString|lineageTag|displayFolder|annotation|"
                                                    r"description|dataCategory|isHidden)", line):
                 MEASURE_HEX[current_measure] |= {h.upper() for h in HEXLIT.findall(line)}
+                MEASURE_EXPR[current_measure] += "\n" + line
     return model
 
 
@@ -192,7 +213,10 @@ def text_checks(tag: str, v: dict, page_bg: str, allowed_fonts: tuple[str, ...])
     bg_show = literal(container_prop(v, "background", "show") or {}) != "false"
     bgs = colour_options(container_prop(v, "background", "color")) if bg_show else []
     bgs = bgs or [page_bg]
+    bg_fill = container_prop(v, "background", "color") if bg_show else None
+    bg_measure = (bg_fill or {}).get("solid", {}).get("color", {}).get("expr", {}).get("Measure", {}).get("Property")
     texts: list[tuple[str, float | None]] = []  # (hex, size in pt)
+    paired: list[tuple[str, float | None, str, str]] = []  # (text hex, pt, background hex, status)
     if vis.get("visualType") == "textbox":
         for para in (vis.get("objects", {}).get("general", [{}])[0].get("properties", {}).get("paragraphs", [])):
             for run in para.get("textRuns", []):
@@ -211,9 +235,22 @@ def text_checks(tag: str, v: dict, page_bg: str, allowed_fonts: tuple[str, ...])
                     warn(f"{tag}: font '{fam.split(',')[0]}' not in the allowed list")
     for obj in ("value", "labels", "categoryLabels"):
         col = visual_prop(v, obj, "fontColor") or visual_prop(v, obj, "color")
+        try:
+            size = float(literal(visual_prop(v, obj, "fontSize") or {}) or "")  # points
+        except ValueError:
+            size = None
+        fg_measure = (col or {}).get("solid", {}).get("color", {}).get("expr", {}).get("Measure", {}).get("Property")
+        fm, bm = switch_map(fg_measure or ""), switch_map(bg_measure or "")
+        if fm and bm and fm[0] == bm[0]:  # both driven by the same status: check matching pairs only
+            for status in sorted(set(fm[1]) | set(bm[1])) + ["(other)"]:
+                fg = fm[1].get(status, fm[2]) if status != "(other)" else fm[2]
+                bg = bm[1].get(status, bm[2]) if status != "(other)" else bm[2]
+                if fg and bg and HEXLIT.fullmatch(fg) and HEXLIT.fullmatch(bg):
+                    paired.append((fg, size, bg, status))
+            continue
         for h in colour_options(col) if col else []:
-            texts.append((h, None))
-    if (not texts and vis.get("visualType") in ("cardVisual", "card", "multiRowCard")
+            texts.append((h, size))
+    if (not texts and not paired and vis.get("visualType") in ("cardVisual", "card", "multiRowCard")
             and len(bgs) > 1):
         texts.append((THEME_FG, None))  # theme text on a measure-coloured (RAG) card
     for fg, pt in texts:
@@ -229,6 +266,13 @@ def text_checks(tag: str, v: dict, page_bg: str, allowed_fonts: tuple[str, ...])
                     f"{tag}: text {fg} on background {bg} is {r:.2f}:1 (needs {target}:1"
                     + ("; 3:1 is enough only for text of 18 pt or more" if pt is None and r >= 3 else "") + ")"
                     + (" - background comes from a colour measure" if len(bgs) > 1 else ""))
+    for fg, pt, bg, status in paired:
+        r = contrast(fg, bg)
+        target = 3.0 if (pt or 0) >= 18 else 4.5
+        if r < target:
+            (warn if pt is None else err)(
+                f"{tag}: when status is {status}, text {fg} on background {bg} is {r:.2f}:1 (needs {target}:1"
+                + ("; 3:1 is enough only for text of 18 pt or more" if (pt or 0) < 18 and r >= 3 else "") + ")")
     for obj, props in vis.get("objects", {}).items():
         for entry in props:
             fs = literal(entry.get("properties", {}).get("fontSize", {}))
