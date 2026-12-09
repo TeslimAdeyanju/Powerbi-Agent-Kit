@@ -52,70 +52,55 @@ approval between phases — agents can't call each other or pause for you.
 
 ## The delivery flow
 
-The orchestrator runs ten phases in your main chat and hands each specialist phase to an agent. ⛔ marks
-an approval gate: it stops, shows you the result, and waits for your decision before going on.
+The orchestrator runs ten phases in five stages, handing each specialist phase to an agent. ⛔ marks an
+approval gate: it stops, shows you the result, and waits for your decision.
 
 ```mermaid
-flowchart TD
-    U([You: /powerbi-orchestrator + request]) --> P1
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+flowchart LR
+    subgraph S1["① Plan"]
+        direction TB
+        P1["1 · Orient<br/><i>orchestrator</i>"] --> P2["2 · Requirements ⛔<br/><i>orchestrator</i>"]
+    end
+    subgraph S2["② Analyse & design"]
+        direction TB
+        P3["3 · Model review ⛔<br/>powerbi-model-reviewer"] --> P4["4 · Design system ⛔<br/>powerbi-report-designer"] --> P5["5 · Page design ⛔<br/>powerbi-report-designer"]
+    end
+    subgraph S3["③ Develop"]
+        direction TB
+        P6["6 · Measures ⛔<br/>powerbi-dax-developer"] --> P7["7 · Build<br/>powerbi-report-builder"]
+    end
+    subgraph S4["④ Assure"]
+        direction TB
+        P8["8 · Report review<br/>powerbi-report-reviewer<br/><i>fails → back to 7, max 2 loops</i>"] --> P9["9 · Financial controls<br/>financial-controls-reviewer"]
+    end
+    subgraph S5["⑤ Close"]
+        direction TB
+        P10["10 · Handover<br/><i>orchestrator</i>"] --> V(["You validate the figures<br/>in Power BI Desktop"])
+    end
 
-    P1["1 · Orient<br/><i>orchestrator</i><br/>find .pbip, read CLAUDE.md + brief"]
-    P1 --> P2["2 · Requirements<br/><i>orchestrator + report-requirements</i><br/>fill gaps in docs/report_brief.md"]
-    P2 --> G2{⛔ Approve brief?}
-    G2 -- revise --> P2
-    G2 -- approved --> S3{Model reviewed<br/>and unchanged?}
-
-    S3 -- no --> P3["3 · Model review<br/><b>powerbi-model-reviewer</b><br/>gaps, risks, proposed changes"]
-    P3 --> G3{⛔ Approve each<br/>model change}
-    G3 --> S4
-    S3 -- "yes: skip" --> S4
-
-    S4{Design system<br/>already approved?}
-    S4 -- no --> P4["4 · Design system<br/><b>powerbi-report-designer</b><br/>theme JSON, contrast report"]
-    P4 --> G4{⛔ Approve theme?}
-    G4 -- revise --> P4
-    G4 -- approved --> P5
-    S4 -- "yes: skip" --> P5
-
-    P5["5 · Page design<br/><b>powerbi-report-designer</b><br/>layout JSON, wireframe, layout table"]
-    P5 --> G5{⛔ Approve wireframe?}
-    G5 -- revise --> P5
-    G5 -- approved --> S6{New measures<br/>needed?}
-
-    S6 -- yes --> P6a["6a · Measure cards<br/><b>powerbi-dax-developer</b>"]
-    P6a --> G6{⛔ Approve cards?}
-    G6 -- revise --> P6a
-    G6 -- approved --> P6b["6b · Write + test measures<br/><b>powerbi-dax-developer</b>"]
-    P6b --> P7
-    S6 -- "no: skip" --> P7
-
-    P7["7 · Build<br/><b>powerbi-report-builder</b><br/>approved layout + theme"]
-    P7 --> P8["8 · Report review<br/><b>powerbi-report-reviewer</b><br/>built page vs spec"]
-    P8 --> R8{Pass?}
-    R8 -- "fail (≤ 2 loops)" --> P7
-    R8 -- "still failing" --> ASK([Ask you how to proceed])
-    R8 -- pass --> S9{Financial<br/>content?}
-
-    S9 -- yes --> P9["9 · Financial controls<br/><b>financial-controls-reviewer</b><br/>publish / do-not-publish"]
-    P9 --> P10
-    S9 -- "no: skip" --> P10
-
-    P10["10 · Handover<br/><i>orchestrator</i><br/>changes, assumptions, items to validate"]
-    P10 --> V([You validate figures in Power BI Desktop])
-
-    SMALL([Small, fully specified edit]) -. shortcut .-> P7
+    S1 --> S2 --> S3 --> S4 --> S5
 
     classDef gate fill:#fff4e5,stroke:#d97706,color:#000
     classDef agent fill:#e8f1fb,stroke:#2563eb,color:#000
     classDef you fill:#eef7ee,stroke:#16a34a,color:#000
-    class G2,G3,G4,G5,G6 gate
-    class P3,P4,P5,P6a,P6b,P7,P8,P9 agent
-    class U,V,ASK,SMALL you
+    class P2,P3,P4,P5,P6 gate
+    class P7,P8,P9 agent
+    class P1,P10,V you
 ```
 
-Blue boxes are agents (they start with no memory, so the orchestrator passes every approved decision in
-its prompt); amber diamonds are your approval gates. A model change always goes through its gate, even
-when other phases are skipped. Full detail: [user guide §5](docs/USER_GUIDE.md#5-the-delivery-workflow-step-by-step).
+Amber = approval gate · blue = agent, no gate · green = orchestrator or you.
+
+| Shortcut | When |
+|---|---|
+| Skip 3 · Model review | Model already reviewed in this chat and unchanged (a model change is **never** ungated) |
+| Skip 4 · Design system | A design system is already approved for the project |
+| Skip 6 · Measures | No new measures needed |
+| Skip 9 · Financial controls | Non-financial content |
+| Straight to 7 · Build | Small, fully specified edit (not a page redesign) |
+
+Agents start with no memory, so the orchestrator passes every approved decision in its prompt. Full
+detail: [user guide §5](docs/USER_GUIDE.md#5-the-delivery-workflow-step-by-step).
 
 ## Set up (once per machine)
 
