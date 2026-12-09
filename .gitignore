@@ -8,3 +8,7 @@ __pycache__/
 **/.pbi/localSettings.json
 *.restyle-backup-*.zip
 .schema-cache/
+
+# macOS metadata (external drives)
+._*
+.DS_Store
