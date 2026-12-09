@@ -111,7 +111,7 @@ detail: [user guide §5](docs/USER_GUIDE.md#5-the-delivery-workflow-step-by-step
 3. **This kit** — either way works:
    - *Copy (current setup):* copy `agents\*.md` to `~/.claude/agents/` and each folder in `skills\` to
      `~/.claude/skills/`. Re-copy after every change.
-   - *Plugin:* in the Claude Code CLI, `/plugin marketplace add TeslimAdeyanju/powerbi-agent-kit` then
+   - *Plugin:* in the Claude Code CLI, `/plugin marketplace add TeslimAdeyanju/Powerbi-Agent-Kit` then
      `/plugin install powerbi-agent-kit@powerbi-agent-kit` (or the local folder path before it is on
      GitHub). The VS Code extension has no `/plugin` command — use the settings below instead.
 4. **Microsoft's Power BI skills and MCP server** (recommended). In the CLI:
