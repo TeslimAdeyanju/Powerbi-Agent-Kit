@@ -1,4 +1,4 @@
-# powerbi-agent-kit
+# Powerbi-Agent-Kit
 
 A Claude Code plugin that holds one consistent, governed way of building Power BI reports as **PBIP
 projects** (PBIR report JSON + TMDL semantic model): reusable standards, an agent with approval gates, and
